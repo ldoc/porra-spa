@@ -19,7 +19,7 @@
 
   --text-primary: #F8FAFC;
   --text-secondary: #94A3B8;
-  --text-muted: #64748B;
+  --text-muted: #8B9BB4;
 
   --font-family: 'Outfit', 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-size-xs: 0.75rem;
@@ -1351,9 +1351,9 @@ html, body {
   min-width: 0;
   color: var(--text-muted);
   text-decoration: none;
-  font-size: 8.5px;
-  font-weight: 600;
-  padding: 8px 2px;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 8px 0;
   border-radius: var(--radius-md);
   transition: color var(--transition-fast), transform var(--transition-fast);
   cursor: pointer;
@@ -2375,14 +2375,21 @@ html, body {
   color: var(--text-primary);
   font-size: 1rem;
   font-weight: 900;
-  width: 32px;
-  height: 24px;
+  width: 44px;
+  height: 32px;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
   transition: background var(--transition-fast), color var(--transition-fast);
   flex-shrink: 0;
+  position: relative;
+}
+
+.goals-btn-round::before {
+  content: '';
+  position: absolute;
+  inset: -6px 0;
 }
 
 .goals-btn-round:active {
