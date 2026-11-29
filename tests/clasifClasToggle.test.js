@@ -53,9 +53,8 @@ function test_css_compacto() {
 }
 
 function test_cache_busting() {
-  assert.ok(indexSrc.includes('styles.css?v=142'), 'css v142');
-  assert.ok(indexSrc.includes('clasificacion.js?v=4'), 'clasificacion v4');
-  assert.ok(indexSrc.includes('main.js?v=186'), 'main v186');
+  assert.ok(!/\.js\?v=\d+/.test(indexSrc), 'sin versiones manuales en scripts (hash automatico en build)');
+  assert.ok(!/styles\.css\?v=\d+/.test(indexSrc), 'sin versiones manuales en css (hash automatico en build)');
 }
 
 const tests = [

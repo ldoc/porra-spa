@@ -14,10 +14,9 @@ Este documento establece las normas de desarrollo, la arquitectura de código y 
 
 ---
 
-> **⚠️ IMPORTANTE - Cache-busting**: Cuando se suban cambios a GitHub que afecten a `css/styles.css` o a cualquier fichero JS (`js/main.js`, `js/eliminatorias.js`, `js/apiData.js`, `js/stats.js`), **SIEMPRE** incrementar la versión en `index.html`:
-> - CSS: `<link rel="stylesheet" href="css/styles.css?v=X">`
-> - JS: `<script src="js/main.js?v=X"></script>`, `<script src="js/eliminatorias.js?v=X"></script>`, etc.
-> Sin esto, el navegador no descargará los cambios y el usuario verá la versión anterior.
+> **✅ Cache-busting automático**: `scripts/build.mjs` renombra cada JS/CSS de `dist/` con el **hash de su contenido** (`main.a3f9c1b2d3.js`) y reescribe las referencias en `dist/index.html`. `index.html` se sirve siempre fresco (`max-age=0`) y los assets hasheados cachean 1 año (`immutable`, ver `vercel.json`).
+> - **NO añadir `?v=X` manual** a `css/styles.css` ni a ningún `<script>`: ya no hace falta y los tests lo prohíben (`tests/clasifClasToggle.test.js`, `tests/buildHashes.test.js`).
+> - Solo editar los ficheros fuente y pushear; el build de Vercel hace el resto.
 
 ---
 
