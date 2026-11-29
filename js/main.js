@@ -3974,6 +3974,10 @@ function renderInicioCountdownHtml(fase, fases) {
   `;
 }
 
+function getAppVersion() {
+  return document.querySelector('meta[name="app-version"]')?.content || 'dev';
+}
+
 function renderInicioTab() {
   const container = document.getElementById('inicio-container');
   if (!container || !AppState.currentUser) return;
@@ -4169,6 +4173,8 @@ function renderInicioTab() {
         </div>
       `;
     })() : ''}
+
+    <div class="app-version-footer">${getAppVersion()}</div>
   `;
 
   setupPointsMenu();

@@ -65,11 +65,20 @@ async function hashDir(rel, ext) {
 const renames = new Map([...await hashDir('js', 'js'), ...await hashDir('css', 'css')]);
 
 // Reescritura de referencias en dist/index.html (admite restos ?v=N del source)
+// + inyeccion de version: <meta name="app-version"> pasa de "dev" a
+// "<package.json version> · <short sha del commit>" (VERCEL_GIT_COMMIT_SHA en Vercel).
 const indexPath = path.join(out, 'index.html');
 let html = await readFile(indexPath, 'utf8');
 for (const [from, to] of renames) {
   const escaped = from.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   html = html.replace(new RegExp(`${escaped}(\\?v=\\d+)?`, 'g'), to);
 }
+const pkg = JSON.parse(await readFile(path.join(root, 'package.json'), 'utf8'));
+const shortSha = (process.env.VERCEL_GIT_COMMIT_SHA || '').slice(0, 7) || 'local';
+const versionLabel = `${pkg.version} · ${shortSha}`;
+html = html.replace(
+  /<meta name="app-version" content="[^"]*">/,
+  `<meta name="app-version" content="${versionLabel}">`
+);
 await writeFile(indexPath, html);
-console.log(`build ok: ${out} (${renames.size} assets hasheados)`);
+console.log(`build ok: ${out} (${renames.size} assets hasheados, version ${versionLabel})`);

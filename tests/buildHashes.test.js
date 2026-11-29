@@ -36,6 +36,13 @@ function test_archivos_existen() {
   }
 }
 
+function test_version_inyectada() {
+  const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+  const m = html.match(/<meta name="app-version" content="([^"]*)">/);
+  assert.ok(m, 'meta app-version presente en dist');
+  assert.strictEqual(m[1], `${pkg.version} · local`, `version inyectada (${m[1]})`);
+}
+
 function test_hash_determinista() {
   // El hash se calcula sobre el contenido minificado: mismo source -> mismo hash
   const ref = [...html.matchAll(/(?:src|href)="(js\/[^"]+\.js|css\/[^"]+\.css)"/g)].map(m => m[1])[0];
@@ -50,6 +57,7 @@ const tests = [
   test_sin_versiones_manuales,
   test_assets_hasheados,
   test_archivos_existen,
+  test_version_inyectada,
   test_hash_determinista
 ];
 let passed = 0, failed = 0;
