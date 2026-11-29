@@ -143,6 +143,14 @@ async function fetchWithPhase(url, options = {}) {
     return res;
   }
 
+  if (res.status === 401 && AppState.currentUser) {
+    // Token expirado o inválido: cerrar sesión una sola vez aquí en lugar de
+    // repetir la comprobación en cada endpoint (que fallaba en silencio).
+    showToast('Tu sesión ha expirado. Vuelve a iniciar sesión.');
+    logout();
+    return res;
+  }
+
   return res;
 }
 
@@ -2432,6 +2440,19 @@ function logout() {
   checkAuthStatus();
 }
 
+/** Decodifica el payload de un JWT (base64url) de forma segura.
+ *  atob lanza InvalidCharacterError con los caracteres '-' y '_' del
+ *  alfabeto base64url, lo que expulsaba sesiones válidas. */
+function decodeJwtPayload(token) {
+  const parts = token.split('.');
+  if (parts.length !== 3) throw new Error('JWT malformado');
+  let b64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+  while (b64.length % 4) b64 += '=';
+  const binary = atob(b64);
+  const bytes = Uint8Array.from(binary, c => c.charCodeAt(0));
+  return JSON.parse(new TextDecoder().decode(bytes));
+}
+
 function checkAuthStatus() {
   const token = localStorage.getItem('session_token');
   const savedUser = localStorage.getItem('porra_ucl_user');
@@ -2439,7 +2460,7 @@ function checkAuthStatus() {
 
   if (token && savedUser) {
     try {
-      const payload = JSON.parse(atob(token.split('.')[1]));
+      const payload = decodeJwtPayload(token);
       if (payload.exp * 1000 > Date.now()) {
         AppState.currentUser = JSON.parse(savedUser);
         AppState.sessionToken = token;
@@ -2474,9 +2495,16 @@ function setupAuthFlow() {
   const formTitle = document.getElementById('auth-form-title');
   const submitBtn = document.getElementById('btn-auth-submit');
 
-  form?.addEventListener('submit', handleAuthSubmit);
+  // Bind-once: setupAuthFlow se llama en cada logout/login y el DOM del
+  // overlay es persistente; sin guardia los listeners se acumulan.
+  if (form && form.dataset.authBound !== '1') {
+    form.dataset.authBound = '1';
+    form.addEventListener('submit', handleAuthSubmit);
+  }
 
-  toggleBtn?.addEventListener('click', () => {
+  if (toggleBtn && toggleBtn.dataset.authBound !== '1') {
+    toggleBtn.dataset.authBound = '1';
+    toggleBtn.addEventListener('click', () => {
     AppState.isRegisterMode = !AppState.isRegisterMode;
     document.getElementById('auth-error-msg').classList.remove('show');
 
@@ -2491,9 +2519,14 @@ function setupAuthFlow() {
       invitationGroup.style.display = 'none';
       toggleBtn.textContent = '¿No tienes cuenta? Regístrate';
     }
-  });
+    });
+  }
 
-  document.getElementById('btn-complete-register')?.addEventListener('click', completeProfile);
+  const completeBtn = document.getElementById('btn-complete-register');
+  if (completeBtn && completeBtn.dataset.authBound !== '1') {
+    completeBtn.dataset.authBound = '1';
+    completeBtn.addEventListener('click', completeProfile);
+  }
 
   // Ocultar registro si la fase no es PRETEMPORADA
   const fase = getFaseJuego();
@@ -4246,7 +4279,8 @@ async function fetchPlayers() {
 // ============================================================
 function setupHeaderClick() {
   const pill = document.getElementById('user-status-pill');
-  if (pill) {
+  if (pill && pill.dataset.profileBound !== '1') {
+    pill.dataset.profileBound = '1';
     pill.addEventListener('click', () => {
       showProfileModal();
     });
@@ -4258,7 +4292,8 @@ function setupHeaderClick() {
 // ============================================================
 function setupHelpClick() {
   const pill = document.getElementById('user-help-pill');
-  if (pill) {
+  if (pill && pill.dataset.helpBound !== '1') {
+    pill.dataset.helpBound = '1';
     pill.addEventListener('click', () => openRulesModal());
   }
 }

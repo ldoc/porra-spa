@@ -55,7 +55,7 @@ function test_css_compacto() {
 function test_cache_busting() {
   assert.ok(indexSrc.includes('styles.css?v=141'), 'css v141');
   assert.ok(indexSrc.includes('clasificacion.js?v=4'), 'clasificacion v4');
-  assert.ok(indexSrc.includes('main.js?v=185'), 'main v185');
+  assert.ok(indexSrc.includes('main.js?v=186'), 'main v186');
 }
 
 const tests = [
