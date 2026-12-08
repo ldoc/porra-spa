@@ -2453,8 +2453,9 @@ function updateLiveV2Dom(rows, folded) {
 // Fuera de la ventana de un partido no se pide nada al servidor. Dentro de la
 // ventana se sigue sondeando aunque aún no haya eventos LIVE (arranque del scraper).
 const LIVEV2_KICKOFF_WINDOW_MS = 3.5 * 60 * 60 * 1000;
+const LIVEV2_PRE_KICKOFF_MS = 15 * 60 * 1000;
 
-/** true si hay que sondear: full pendiente, partido en juego o kickoff en ventana. */
+/** true si hay que sondear: full pendiente, partido en juego o dentro de los 15 min previos al kickoff (ventana del scraper). */
 function liveV2ShouldPoll(folded, now) {
   // Solo en local con ?liveSim=1: el simulador no está en la ventana del calendario,
   // así que se permite el poll continuo para poder probar el Live.
@@ -2464,13 +2465,12 @@ function liveV2ShouldPoll(folded, now) {
   if (liveV2State()._needFull) return true;
   if (liveV2HasInPlay(folded)) return true;
   const at = now == null ? Date.now() : now;
-  const interval = (AppState.liveRefreshSecs || 60) * 1000;
   return (AppState.matches || []).some(m => {
     if (!isFinite(m.fechaTs)) return false;
     const state = folded && folded.states ? folded.states[String(m.id)] : null;
     if (state && state.status === 'FT') return false;
     const kickoff = m.fechaTs * 1000;
-    return kickoff <= at + interval && kickoff >= at - LIVEV2_KICKOFF_WINDOW_MS;
+    return kickoff <= at + LIVEV2_PRE_KICKOFF_MS && kickoff >= at - LIVEV2_KICKOFF_WINDOW_MS;
   });
 }
 

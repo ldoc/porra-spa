@@ -536,6 +536,19 @@ test('liveV2ShouldPoll evita peticiones fuera de la ventana de partido', () => {
   assert.equal(ui.liveV2ShouldPoll({ states: { 1: { status: 'FT' } } }, now), false);
 });
 
+test('liveV2ShouldPoll arranca 15 min antes del kickoff (ventana del scraper)', () => {
+  const ui = freshUi();
+  const now = Date.now();
+  const AppState = {
+    liveRefreshSecs: 60,
+    matches: [{ id: 1, fechaTs: Math.floor((now + 10 * 60 * 1000) / 1000) }],
+  };
+  ui.init({ AppState, liveV2Api: { eventKey: e => e.id } });
+  assert.equal(ui.liveV2ShouldPoll({ states: {} }, now), true);
+  AppState.matches = [{ id: 1, fechaTs: Math.floor((now + 20 * 60 * 1000) / 1000) }];
+  assert.equal(ui.liveV2ShouldPoll({ states: {} }, now), false);
+});
+
 test('liveV2ShouldPoll devuelve true mientras hay que forzar un full', () => {
   const ui = freshUi();
   const now = Date.now();
