@@ -1507,7 +1507,7 @@ function liveV2DeltaText(d) {
 function liveV2ScheduleChipGlowTimers(root) {
   const st = liveV2State();
   const now = Date.now();
-  const interval = (AppState.liveRefreshSecs || 30) * 1000;
+  const interval = (AppState.liveRefreshSecs || 60) * 1000;
   (root || document).querySelectorAll('.livev2-cell.score-fav, .livev2-cell.score-hurt, .livev2-cell.score-neutral').forEach(chip => {
     const id = chip.getAttribute('data-livev2-chip');
     const pulse = id != null && st._chipPulse ? st._chipPulse[id] : null;
@@ -2464,7 +2464,7 @@ function liveV2ShouldPoll(folded, now) {
   if (liveV2State()._needFull) return true;
   if (liveV2HasInPlay(folded)) return true;
   const at = now == null ? Date.now() : now;
-  const interval = (AppState.liveRefreshSecs || 30) * 1000;
+  const interval = (AppState.liveRefreshSecs || 60) * 1000;
   return (AppState.matches || []).some(m => {
     if (!isFinite(m.fechaTs)) return false;
     const state = folded && folded.states ? folded.states[String(m.id)] : null;
@@ -2506,7 +2506,7 @@ function liveV2UpdateCountdown() {
   const el = document.getElementById('livev2-countdown');
   if (!el) return;
   const st = liveV2State();
-  const intervalMs = (AppState.liveRefreshSecs || 30) * 1000;
+  const intervalMs = (AppState.liveRefreshSecs || 60) * 1000;
   const state = liveV2CountdownState(Date.now() - _liveV2CountdownStart, intervalMs,
     { polling: st.polling, paused: _liveV2CountdownPaused || !!st.error });
   const num = el.querySelector('.livev2-countdown-num');
@@ -2537,7 +2537,7 @@ function stopLiveV2Polling() {
 
 function startLiveV2Polling(folded) {
   stopLiveV2Polling();
-  const total = AppState.liveRefreshSecs || 30;
+  const total = AppState.liveRefreshSecs || 60;
   const snap = folded || liveV2Folded();
   _liveV2CountdownStart = Date.now();
   _liveV2CountdownPaused = !liveV2ShouldPoll(snap);
